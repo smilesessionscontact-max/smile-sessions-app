@@ -1,30 +1,55 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter_test/flutter_test.dart';
+// App-level flow tests (the starter counter test was replaced).
+// Spec reference: Technical Spec, Section 6, Primary flow: the user sees a
+// loading page when the app opens, then within 2 seconds is taken to Home.
+import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'package:smile_sessions_app/main.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:smile_sessions_app/app.dart';
+import 'package:smile_sessions_app/screens/home_screen.dart';
+import 'package:smile_sessions_app/screens/loading_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('AP-1 opens on the loading screen, not on Home', (tester) async {
+    await tester.pumpWidget(const SmileSessionsApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.byType(LoadingScreen), findsOneWidget);
+    expect(find.byType(HomeScreen), findsNothing);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // Let the loading screen finish so the test ends cleanly.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('AP-2 shows Home within 2 seconds of launch', (tester) async {
+    await tester.pumpWidget(const SmileSessionsApp());
+
+    // The loading timer fires at 1.5 s and starts the switch to Home; Flutter
+    // builds the new page on the next frame, so pump to 2.0 s in two steps.
+    await tester.pump(const Duration(milliseconds: 1999));
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('AP-3 the user cannot go back to the loading screen from Home',
+      (tester) async {
+    await tester.pumpWidget(const SmileSessionsApp());
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    expect(navigator.canPop(), isFalse);
+    expect(find.byType(LoadingScreen), findsNothing);
+  });
+
+  testWidgets('AP-4 after loading, the app shows Home with the bottom bar',
+      (tester) async {
+    await tester.pumpWidget(const SmileSessionsApp());
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.byKey(const Key('main-nav')), findsOneWidget);
   });
 }
