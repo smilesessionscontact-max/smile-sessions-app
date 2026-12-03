@@ -10,6 +10,8 @@ import 'package:smile_sessions_app/screens/home_screen.dart';
 import 'package:smile_sessions_app/screens/main_shell.dart';
 import 'package:smile_sessions_app/screens/socials_screen.dart';
 
+import '../helpers/fakes.dart';
+
 const navKey = Key('main-nav');
 const tabLabels = <String>['Home', 'Discography', 'Socials'];
 
@@ -29,7 +31,9 @@ Future<void> _pumpShell(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  await tester.pumpWidget(const MaterialApp(home: MainShell()));
+  await tester.pumpWidget(
+    MaterialApp(home: MainShell(repository: fakeRepository())),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -150,15 +154,13 @@ void main() {
       for (var selected = 0; selected < tabLabels.length; selected++) {
         await _openTab(tester, tabLabels[selected]);
         for (var i = 0; i < tabLabels.length; i++) {
-          expect(
-            tester.getSemantics(_destinations().at(i)),
-            isSemantics(
-              isButton: true,
-              isSelected: i == selected,
-              label: RegExp('^${tabLabels[i]}'),
-            ),
-            reason: '${tabLabels[i]} while ${tabLabels[selected]} is selected',
-          );
+          final node = tester.getSemantics(_destinations().at(i));
+          final reason =
+              '${tabLabels[i]} while ${tabLabels[selected]} is selected';
+          expect(node, isSemantics(isButton: true, isSelected: i == selected),
+              reason: reason);
+          // Flutter adds a position hint ("Tab 1 of 3") after the label.
+          expect(node.label, startsWith(tabLabels[i]), reason: reason);
         }
       }
       handle.dispose();

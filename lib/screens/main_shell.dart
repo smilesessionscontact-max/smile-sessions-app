@@ -1,0 +1,77 @@
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../services/playlist_repository.dart';
+import '../theme/app_colors.dart';
+import 'discography_screen.dart';
+import 'home_screen.dart';
+import 'socials_screen.dart';
+
+/// Holds the three main pages and the bottom navigation bar.
+///
+/// Spec: docs/specs/phase-1-navigation.md (NV-1 to NV-10). The bar sits at the
+/// bottom so it can be reached with a thumb. The pages are kept alive side by
+/// side (IndexedStack), so switching is instant and Home keeps its scroll
+/// position.
+class MainShell extends StatefulWidget {
+  const MainShell({super.key, required this.repository});
+
+  final PlaylistRepository repository;
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  static const int _home = 0;
+  static const int _discography = 1;
+  static const int _socials = 2;
+
+  int _index = _home;
+
+  void _select(int index) {
+    if (index == _index) return;
+    setState(() => _index = index);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _index,
+        children: [
+          HomeScreen(
+            onOpenDiscography: () => _select(_discography),
+            onOpenSocials: () => _select(_socials),
+          ),
+          DiscographyScreen(repository: widget.repository),
+          const SocialsScreen(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        key: const Key('main-nav'),
+        selectedIndex: _index,
+        onDestinationSelected: _select,
+        backgroundColor: AppColors.white,
+        indicatorColor: AppColors.mistDim,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.library_music_outlined),
+            selectedIcon: Icon(Icons.library_music),
+            label: 'Discography',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.share_outlined),
+            selectedIcon: Icon(Icons.share),
+            label: 'Socials',
+          ),
+        ],
+      ),
+    );
+  }
+}

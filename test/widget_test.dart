@@ -8,9 +8,11 @@ import 'package:smile_sessions_app/app.dart';
 import 'package:smile_sessions_app/screens/home_screen.dart';
 import 'package:smile_sessions_app/screens/loading_screen.dart';
 
+import 'helpers/fakes.dart';
+
 void main() {
   testWidgets('AP-1 opens on the loading screen, not on Home', (tester) async {
-    await tester.pumpWidget(const SmileSessionsApp());
+    await tester.pumpWidget(SmileSessionsApp(repository: fakeRepository()));
 
     expect(find.byType(LoadingScreen), findsOneWidget);
     expect(find.byType(HomeScreen), findsNothing);
@@ -21,7 +23,7 @@ void main() {
   });
 
   testWidgets('AP-2 shows Home within 2 seconds of launch', (tester) async {
-    await tester.pumpWidget(const SmileSessionsApp());
+    await tester.pumpWidget(SmileSessionsApp(repository: fakeRepository()));
 
     // The loading timer fires at 1.5 s and starts the switch to Home; Flutter
     // builds the new page on the next frame, so pump to 2.0 s in two steps.
@@ -34,7 +36,7 @@ void main() {
 
   testWidgets('AP-3 the user cannot go back to the loading screen from Home',
       (tester) async {
-    await tester.pumpWidget(const SmileSessionsApp());
+    await tester.pumpWidget(SmileSessionsApp(repository: fakeRepository()));
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
@@ -45,7 +47,7 @@ void main() {
 
   testWidgets('AP-4 after loading, the app shows Home with the bottom bar',
       (tester) async {
-    await tester.pumpWidget(const SmileSessionsApp());
+    await tester.pumpWidget(SmileSessionsApp(repository: fakeRepository()));
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 

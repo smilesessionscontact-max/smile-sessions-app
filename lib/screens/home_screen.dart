@@ -3,23 +3,27 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
-import 'discography_screen.dart';
-import 'socials_screen.dart';
 
 /// The landing page. Wording comes from the Smile Sessions website.
 ///
 /// Spec: Technical Spec, Section 6, UX and screens: Home introduces Smile
 /// Sessions and gives navigation to the Discography and Socials pages.
+///
+/// Home does not navigate by itself. It asks its parent (MainShell) to switch
+/// tab. See docs/specs/phase-1-navigation.md.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({
+    super.key,
+    required this.onOpenDiscography,
+    required this.onOpenSocials,
+  });
+
+  final VoidCallback onOpenDiscography;
+  final VoidCallback onOpenSocials;
 
   static const Key seePlaylistsKey = Key('home-see-playlists');
   static const Key followAlongKey = Key('home-follow-along');
   static const Key browseDiscographyKey = Key('home-browse-discography');
-
-  void _open(BuildContext context, Widget page) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,13 +62,13 @@ class HomeScreen extends StatelessWidget {
                   _primaryButton(
                     key: seePlaylistsKey,
                     label: 'See the Playlists',
-                    onPressed: () => _open(context, const DiscographyScreen()),
+                    onPressed: onOpenDiscography,
                   ),
                   const SizedBox(height: 12),
                   _secondaryButton(
                     key: followAlongKey,
                     label: 'Follow Along',
-                    onPressed: () => _open(context, const SocialsScreen()),
+                    onPressed: onOpenSocials,
                   ),
                   const SizedBox(height: 36),
                   const _HeroArt(),
@@ -85,7 +89,7 @@ class HomeScreen extends StatelessWidget {
                   _primaryButton(
                     key: browseDiscographyKey,
                     label: 'Browse the Discography',
-                    onPressed: () => _open(context, const DiscographyScreen()),
+                    onPressed: onOpenDiscography,
                   ),
                 ],
               ),

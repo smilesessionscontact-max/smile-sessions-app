@@ -1,18 +1,39 @@
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/home_screen.dart';
+import 'config.dart';
 import 'screens/loading_screen.dart';
+import 'screens/main_shell.dart';
+import 'services/playlist_cache.dart';
+import 'services/playlist_repository.dart';
+import 'services/playlist_source.dart';
 import 'theme/app_theme.dart';
 
-/// The Smile Sessions app: opens on the loading screen, then moves to Home.
-class SmileSessionsApp extends StatelessWidget {
+/// The Smile Sessions app: opens on the loading screen, then moves to the
+/// main shell (Home with the bottom navigation bar).
+///
+/// Tests pass their own [repository] so nothing touches the network. The real
+/// app builds one that downloads the playlists from the website.
+class SmileSessionsApp extends StatefulWidget {
   const SmileSessionsApp({
     super.key,
     this.loadingDuration = LoadingScreen.defaultDisplayDuration,
+    this.repository,
   });
 
   final Duration loadingDuration;
+  final PlaylistRepository? repository;
+
+  @override
+  State<SmileSessionsApp> createState() => _SmileSessionsAppState();
+}
+
+class _SmileSessionsAppState extends State<SmileSessionsApp> {
+  late final PlaylistRepository _repository = widget.repository ??
+      PlaylistRepository(
+        source: HttpPlaylistSource(url: Uri.parse(AppConfig.playlistsUrl)),
+        cache: SharedPreferencesPlaylistCache(),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -22,10 +43,12 @@ class SmileSessionsApp extends StatelessWidget {
       theme: AppTheme.light,
       home: Builder(
         builder: (context) => LoadingScreen(
-          displayDuration: loadingDuration,
+          displayDuration: widget.loadingDuration,
           // Replace (not push) so the user cannot go back to the loading screen.
           onDone: () => Navigator.of(context).pushReplacement(
-            MaterialPageRoute<void>(builder: (_) => const HomeScreen()),
+            MaterialPageRoute<void>(
+              builder: (_) => MainShell(repository: _repository),
+            ),
           ),
         ),
       ),
