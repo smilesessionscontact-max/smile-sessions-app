@@ -1,19 +1,29 @@
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/mood.dart';
+import '../services/link_opener.dart';
 import '../services/playlist_repository.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
+import '../widgets/mood_chip.dart';
+import '../widgets/open_link.dart';
 import '../widgets/playlist_card.dart';
 
 enum _Phase { loading, loaded, failed }
 
 /// The Discography page: a card for each playlist, loaded from the web.
-/// Spec: docs/specs/phase-2-playlists.md (DG-1 to DG-12).
+/// Spec: docs/specs/phase-2-playlists.md (DG-1 to DG-12) and
+/// docs/specs/phase-3-discography-socials.md (DG-13 to DG-18, LB-1 to LB-5).
 class DiscographyScreen extends StatefulWidget {
-  const DiscographyScreen({super.key, required this.repository});
+  const DiscographyScreen({
+    super.key,
+    required this.repository,
+    required this.linkOpener,
+  });
 
   final PlaylistRepository repository;
+  final LinkOpener linkOpener;
 
   static const Key emptyKey = Key('discography-empty');
   static const Key errorKey = Key('discography-error');
@@ -34,6 +44,9 @@ class _DiscographyScreenState extends State<DiscographyScreen> {
   _Phase _phase = _Phase.loading;
   PlaylistLoadResult? _result;
 
+  /// The chosen mood chip, or null for All Playlists.
+  String? _moodKey;
+
   @override
   void initState() {
     super.initState();
@@ -50,6 +63,11 @@ class _DiscographyScreenState extends State<DiscographyScreen> {
       setState(() {
         _result = result;
         _phase = _Phase.loaded;
+        // If a refresh removed the chosen mood, go back to All Playlists.
+        if (_moodKey != null &&
+            !result.playlists.any((p) => p.moodKey == _moodKey)) {
+          _moodKey = null;
+        }
       });
     } on Exception {
       if (!mounted) return;
@@ -103,15 +121,46 @@ class _DiscographyScreenState extends State<DiscographyScreen> {
             style: AppText.sectionBody,
           ),
         ),
-      for (var i = 0; i < result.playlists.length; i++)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: KeyedSubtree(
-            key: Key('playlist-card-$i'),
-            child: PlaylistCard(playlist: result.playlists[i]),
+      if (result.playlists.isNotEmpty) ...[
+        _chips(result),
+        const SizedBox(height: 16),
+        for (final entry in filterByMood(result.playlists, _moodKey).indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: KeyedSubtree(
+              key: Key('playlist-card-${entry.$1}'),
+              child: PlaylistCard(
+                playlist: entry.$2,
+                index: entry.$1,
+                onOpenLink: (url) =>
+                    openLinkOrExplain(context, widget.linkOpener, url),
+              ),
+            ),
           ),
-        ),
+      ],
     ];
+  }
+
+  Widget _chips(PlaylistLoadResult result) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        MoodChip(
+          key: const Key('mood-chip-all'),
+          label: 'All Playlists',
+          selected: _moodKey == null,
+          onTap: () => setState(() => _moodKey = null),
+        ),
+        for (final mood in moodsOf(result.playlists))
+          MoodChip(
+            key: Key('mood-chip-${mood.key}'),
+            label: mood.emoji.isEmpty ? mood.label : '${mood.emoji} ${mood.label}',
+            selected: _moodKey == mood.key,
+            onTap: () => setState(() => _moodKey = mood.key),
+          ),
+      ],
+    );
   }
 
   Widget _error() {

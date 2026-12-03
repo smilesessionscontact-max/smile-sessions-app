@@ -1,6 +1,7 @@
 // Shared fakes for tests: nothing here touches the network or the disk.
 import 'dart:async';
 
+import 'package:smile_sessions_app/services/link_opener.dart';
 import 'package:smile_sessions_app/services/playlist_cache.dart';
 import 'package:smile_sessions_app/services/playlist_repository.dart';
 import 'package:smile_sessions_app/services/playlist_source.dart';
@@ -59,6 +60,33 @@ const sampleJsonWithFourth = '''
 
 const emptyJson = '{ "playlists": [] }';
 
+/// Four playlists where two share a mood. Moods in order: everyday, feel-good, chill.
+/// Titles: Daily Driver Vol.1, Feel-Good Energy, Morning Boost, Chill Positivity.
+/// "Morning Boost" has the same moodKey as the first playlist but a different
+/// label and emoji, so the first playlist's label must win.
+const sharedMoodJson = '''
+{ "playlists": [
+  { "title": "Daily Driver Vol.1", "moodKey": "everyday", "moodLabel": "Everyday Uplift",
+    "moodEmoji": "🌿", "tagline": "For background listening", "description": "One.", "links": [] },
+  { "title": "Feel-Good Energy", "moodKey": "feel-good", "moodLabel": "Feel-Good Energy",
+    "moodEmoji": "⚡", "tagline": "For your main-character energy", "description": "Two.", "links": [] },
+  { "title": "Morning Boost", "moodKey": "everyday", "moodLabel": "Something Else",
+    "moodEmoji": "🔥", "tagline": "For starting the day", "description": "Three.", "links": [] },
+  { "title": "Chill Positivity", "moodKey": "chill", "moodLabel": "Chill Positivity",
+    "moodEmoji": "🌊", "tagline": "For slowing down", "description": "Four.", "links": [] }
+] }
+''';
+
+/// Only the everyday and feel-good moods (no chill).
+const jsonWithoutChill = '''
+{ "playlists": [
+  { "title": "Daily Driver Vol.1", "moodKey": "everyday", "moodLabel": "Everyday Uplift",
+    "moodEmoji": "🌿", "tagline": "For background listening", "description": "One.", "links": [] },
+  { "title": "Feel-Good Energy", "moodKey": "feel-good", "moodLabel": "Feel-Good Energy",
+    "moodEmoji": "⚡", "tagline": "For your main-character energy", "description": "Two.", "links": [] }
+] }
+''';
+
 /// A playlist with very long text, for layout tests.
 final longTextJson = '''
 { "playlists": [
@@ -114,4 +142,40 @@ PlaylistRepository fakeRepository({
     source: source ?? FakePlaylistSource(body: sampleJson),
     cache: cache ?? InMemoryPlaylistCache(),
   );
+}
+
+/// A launcher that records what it was asked to open and answers as told.
+class FakeUrlLauncher implements UrlLauncher {
+  FakeUrlLauncher({
+    this.appResult = true,
+    this.appThrows = false,
+    this.browserResult = true,
+    this.browserThrows = false,
+  });
+
+  bool appResult;
+  bool appThrows;
+  bool browserResult;
+  bool browserThrows;
+
+  final List<Uri> appCalls = [];
+  final List<Uri> browserCalls = [];
+
+  @override
+  Future<bool> launchInApp(Uri url) async {
+    appCalls.add(url);
+    if (appThrows) throw Exception('no app can open this');
+    return appResult;
+  }
+
+  @override
+  Future<bool> launchInBrowser(Uri url) async {
+    browserCalls.add(url);
+    if (browserThrows) throw Exception('browser failed');
+    return browserResult;
+  }
+}
+
+LinkOpener fakeLinkOpener({FakeUrlLauncher? launcher}) {
+  return LinkOpener(launcher: launcher ?? FakeUrlLauncher());
 }

@@ -32,7 +32,12 @@ Future<void> _pumpShell(
   addTearDown(tester.view.resetDevicePixelRatio);
 
   await tester.pumpWidget(
-    MaterialApp(home: MainShell(repository: fakeRepository())),
+    MaterialApp(
+      home: MainShell(
+        repository: fakeRepository(),
+        linkOpener: fakeLinkOpener(),
+      ),
+    ),
   );
   await tester.pumpAndSettle();
 }

@@ -37,7 +37,12 @@ Future<void> _pump(
   addTearDown(tester.view.resetDevicePixelRatio);
 
   await tester.pumpWidget(
-    MaterialApp(home: DiscographyScreen(repository: repository)),
+    MaterialApp(
+      home: DiscographyScreen(
+        repository: repository,
+        linkOpener: fakeLinkOpener(),
+      ),
+    ),
   );
   if (settle) await tester.pumpAndSettle();
 }

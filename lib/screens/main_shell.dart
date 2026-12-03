@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/link_opener.dart';
 import '../services/playlist_repository.dart';
 import '../theme/app_colors.dart';
 import 'discography_screen.dart';
@@ -14,9 +15,14 @@ import 'socials_screen.dart';
 /// side (IndexedStack), so switching is instant and Home keeps its scroll
 /// position.
 class MainShell extends StatefulWidget {
-  const MainShell({super.key, required this.repository});
+  const MainShell({
+    super.key,
+    required this.repository,
+    required this.linkOpener,
+  });
 
   final PlaylistRepository repository;
+  final LinkOpener linkOpener;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -44,8 +50,11 @@ class _MainShellState extends State<MainShell> {
             onOpenDiscography: () => _select(_discography),
             onOpenSocials: () => _select(_socials),
           ),
-          DiscographyScreen(repository: widget.repository),
-          const SocialsScreen(),
+          DiscographyScreen(
+            repository: widget.repository,
+            linkOpener: widget.linkOpener,
+          ),
+          SocialsScreen(linkOpener: widget.linkOpener),
         ],
       ),
       bottomNavigationBar: NavigationBar(
