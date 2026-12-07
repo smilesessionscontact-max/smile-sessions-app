@@ -89,7 +89,13 @@ class PlaylistCard extends StatelessWidget {
                         shape: const StadiumBorder(),
                         textStyle: AppText.button.copyWith(fontSize: 14),
                       ),
-                      child: Text('Listen on ${playlist.links[i].platform}'),
+                      // Spoken label also names the playlist (LB-5).
+                      child: Semantics(
+                        label:
+                            'Listen on ${playlist.links[i].platform}, ${playlist.title}',
+                        excludeSemantics: true,
+                        child: Text('Listen on ${playlist.links[i].platform}'),
+                      ),
                     ),
                 ],
               ),

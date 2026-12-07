@@ -19,10 +19,19 @@ class MainShell extends StatefulWidget {
     super.key,
     required this.repository,
     required this.linkOpener,
+    this.initialIndex = 0,
+    this.onTabChanged,
   });
 
   final PlaylistRepository repository;
   final LinkOpener linkOpener;
+
+  /// Which tab to start on (0 Home, 1 Discography, 2 Socials).
+  /// Spec: docs/specs/phase-4-behavior-polish.md (NV-11).
+  final int initialIndex;
+
+  /// Called with the new tab number whenever the tab changes (NV-12, NV-13).
+  final ValueChanged<int>? onTabChanged;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -33,11 +42,12 @@ class _MainShellState extends State<MainShell> {
   static const int _discography = 1;
   static const int _socials = 2;
 
-  int _index = _home;
+  late int _index = widget.initialIndex;
 
   void _select(int index) {
     if (index == _index) return;
     setState(() => _index = index);
+    widget.onTabChanged?.call(index);
   }
 
   @override

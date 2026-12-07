@@ -25,6 +25,8 @@ final pages = <String, Finder>{
 Future<void> _pumpShell(
   WidgetTester tester, {
   Size size = const Size(390, 844),
+  int initialIndex = 0,
+  ValueChanged<int>? onTabChanged,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -36,6 +38,8 @@ Future<void> _pumpShell(
       home: MainShell(
         repository: fakeRepository(),
         linkOpener: fakeLinkOpener(),
+        initialIndex: initialIndex,
+        onTabChanged: onTabChanged,
       ),
     ),
   );
@@ -235,6 +239,59 @@ void main() {
       await tester.pump(const Duration(milliseconds: 999));
 
       expect(pages['Discography'], findsOneWidget);
+    });
+  });
+
+  group('MainShell remembers the page', () {
+    const starts = {'Discography': 1, 'Socials': 2};
+    starts.forEach((label, index) {
+      testWidgets('NV-11 can start on the $label tab', (tester) async {
+        await _pumpShell(tester, initialIndex: index);
+
+        expect(_selectedIndex(tester), index);
+        _expectOnlyPage(label);
+      });
+    });
+
+    testWidgets('NV-12 reports each tab change with the new tab number',
+        (tester) async {
+      final seen = <int>[];
+      await _pumpShell(tester, onTabChanged: seen.add);
+
+      await _openTab(tester, 'Discography');
+      await _openTab(tester, 'Socials');
+      await _openTab(tester, 'Home');
+
+      expect(seen, [1, 2, 0]);
+    });
+
+    testWidgets('NV-12 tapping the selected tab reports nothing',
+        (tester) async {
+      final seen = <int>[];
+      await _pumpShell(tester, onTabChanged: seen.add);
+
+      await _openTab(tester, 'Home');
+
+      expect(seen, isEmpty);
+    });
+
+    const buttonToIndex = {
+      'home-see-playlists': 1,
+      'home-follow-along': 2,
+    };
+    buttonToIndex.forEach((keyName, index) {
+      testWidgets('NV-13 Home button $keyName reports tab $index',
+          (tester) async {
+        final seen = <int>[];
+        await _pumpShell(tester, onTabChanged: seen.add);
+        final button = find.byKey(Key(keyName));
+        await tester.ensureVisible(button);
+        await tester.pumpAndSettle();
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+
+        expect(seen, [index]);
+      });
     });
   });
 }

@@ -247,7 +247,12 @@ void main() {
       final handle = tester.ensureSemantics();
       await _pump(tester, source: FakePlaylistSource(body: sampleJson));
 
-      const labels = ['Listen on Spotify', 'Listen on SoundCloud', 'Listen on YouTube'];
+      // The spoken label also names the playlist, so playlists can be told apart.
+      const labels = [
+        'Listen on Spotify, Daily Driver Vol.1',
+        'Listen on SoundCloud, Daily Driver Vol.1',
+        'Listen on YouTube, Daily Driver Vol.1',
+      ];
       for (var i = 0; i < labels.length; i++) {
         expect(
           tester.getSemantics(find.byKey(Key('listen-0-$i'))),

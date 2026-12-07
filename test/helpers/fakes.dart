@@ -1,6 +1,7 @@
 // Shared fakes for tests: nothing here touches the network or the disk.
 import 'dart:async';
 
+import 'package:smile_sessions_app/services/last_page_store.dart';
 import 'package:smile_sessions_app/services/link_opener.dart';
 import 'package:smile_sessions_app/services/playlist_cache.dart';
 import 'package:smile_sessions_app/services/playlist_repository.dart';
@@ -178,4 +179,29 @@ class FakeUrlLauncher implements UrlLauncher {
 
 LinkOpener fakeLinkOpener({FakeUrlLauncher? launcher}) {
   return LinkOpener(launcher: launcher ?? FakeUrlLauncher());
+}
+
+/// The saved page kept in memory.
+class InMemoryLastPageStore implements LastPageStore {
+  InMemoryLastPageStore({
+    this.stored,
+    this.failReads = false,
+    this.failWrites = false,
+  });
+
+  int? stored;
+  bool failReads;
+  bool failWrites;
+
+  @override
+  Future<int?> read() async {
+    if (failReads) throw Exception('cannot read');
+    return stored;
+  }
+
+  @override
+  Future<void> write(int index) async {
+    if (failWrites) throw Exception('cannot write');
+    stored = index;
+  }
 }

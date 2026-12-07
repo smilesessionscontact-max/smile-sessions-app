@@ -50,25 +50,34 @@ class _LoadingScreenState extends State<LoadingScreen> {
         container: true,
         label: 'Smile Sessions is loading',
         child: ExcludeSemantics(
-          child: SizedBox.expand(
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image.asset(
-                    'assets/images/smile-sessions-logo.png',
-                    key: const Key('loading-logo'),
-                    width: 140,
-                    height: 140,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset(
+                        'assets/images/smile-sessions-logo.png',
+                        key: const Key('loading-logo'),
+                        width: 140,
+                        height: 140,
+                      ),
+                      const SizedBox(height: 20),
+                      const Text(
+                        'Smile Sessions',
+                        textAlign: TextAlign.center,
+                        style: AppText.loadingTitle,
+                      ),
+                      const SizedBox(height: 28),
+                      const CircularProgressIndicator(
+                        color: AppColors.azureDeep,
+                        strokeWidth: 3,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 20),
-                  const Text('Smile Sessions', style: AppText.loadingTitle),
-                  const SizedBox(height: 28),
-                  const CircularProgressIndicator(
-                    color: AppColors.azureDeep,
-                    strokeWidth: 3,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
