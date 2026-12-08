@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/playlist.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
+import 'playlist_actions.dart';
 
 /// One playlist on the Discography page, with a listen button per link.
 /// Spec: docs/specs/phase-3-discography-socials.md (LB-1 to LB-5).
@@ -14,6 +15,7 @@ class PlaylistCard extends StatelessWidget {
     required this.index,
     required this.onOpenLink,
     required this.onShare,
+    required this.onOpenDetails,
   });
 
   final Playlist playlist;
@@ -26,6 +28,9 @@ class PlaylistCard extends StatelessWidget {
   /// Called with the Share button's on-screen rectangle, so the share sheet can
   /// appear next to it on iPad. Spec: docs/specs/feature-share-button.md.
   final void Function(Rect origin) onShare;
+
+  /// Opens this playlist's detail screen. Spec: docs/specs/feature-app-content.md (AC-3).
+  final VoidCallback onOpenDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -77,64 +82,40 @@ class PlaylistCard extends StatelessWidget {
               const SizedBox(height: 10),
               Text(playlist.description, style: AppText.sectionBody),
             ],
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (var i = 0; i < playlist.links.length; i++)
-                  FilledButton(
-                    key: Key('listen-$index-$i'),
-                    onPressed: () => onOpenLink(playlist.links[i].url),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.primaryButton,
-                      foregroundColor: AppColors.white,
-                      minimumSize: const Size(88, 44),
-                      shape: const StadiumBorder(),
-                      textStyle: AppText.button.copyWith(fontSize: 14),
-                    ),
-                    // Spoken label also names the playlist (LB-5).
-                    child: Semantics(
-                      label:
-                          'Listen on ${playlist.links[i].platform}, ${playlist.title}',
-                      excludeSemantics: true,
-                      child: Text('Listen on ${playlist.links[i].platform}'),
-                    ),
-                  ),
-                // The Builder gives the button's own context, so its position
-                // on screen can be handed to the share sheet (SH-4c).
-                Builder(
-                  builder: (buttonContext) => OutlinedButton(
-                    key: Key('share-$index'),
-                    onPressed: () {
-                      final box = buttonContext.findRenderObject() as RenderBox;
-                      onShare(box.localToGlobal(Offset.zero) & box.size);
-                    },
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.azureDeep,
-                      minimumSize: const Size(88, 44),
-                      shape: const StadiumBorder(),
-                      side: const BorderSide(
-                        color: AppColors.azureDeep,
-                        width: 1.5,
-                      ),
-                      textStyle: AppText.button.copyWith(fontSize: 14),
-                    ),
-                    child: Semantics(
-                      label: 'Share ${playlist.title}',
-                      excludeSemantics: true,
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.ios_share, size: 18),
-                          SizedBox(width: 6),
-                          Text('Share'),
-                        ],
-                      ),
-                    ),
+            if (playlist.hasAppContent) ...[
+              const SizedBox(height: 8),
+              // Opens the playlist detail screen (app-only note and tracklist).
+              // Shown only when there is something to see there.
+              TextButton(
+                key: Key('details-$index'),
+                onPressed: onOpenDetails,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.azureDeep,
+                  minimumSize: const Size(44, 44),
+                  padding: const EdgeInsets.only(right: 8),
+                  alignment: Alignment.centerLeft,
+                  textStyle: AppText.button.copyWith(fontSize: 14),
+                ),
+                child: Semantics(
+                  label: 'See notes and tracklist for ${playlist.title}',
+                  excludeSemantics: true,
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(child: Text('See notes and tracklist')),
+                      Icon(Icons.chevron_right, size: 20),
+                    ],
                   ),
                 ),
-              ],
+              ),
+            ],
+            const SizedBox(height: 16),
+            PlaylistActions(
+              playlist: playlist,
+              listenKey: (i) => Key('listen-$index-$i'),
+              shareKey: Key('share-$index'),
+              onOpenLink: onOpenLink,
+              onShare: onShare,
             ),
           ],
         ),

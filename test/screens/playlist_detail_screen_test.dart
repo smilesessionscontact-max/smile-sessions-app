@@ -23,6 +23,7 @@ Future<void> _pump(
   FakeShareLauncher? share,
   Size size = const Size(390, 1600),
   double textScale = 1.0,
+  bool opened = false, // true: open it from another page, as the real app does
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -31,22 +32,27 @@ Future<void> _pump(
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-  await tester.pumpWidget(
-    MaterialApp(
-      home: PlaylistDetailScreen(
+  Widget screen() => PlaylistDetailScreen(
         playlist: playlist,
         linkOpener: fakeLinkOpener(launcher: urls),
         sharer: fakeSharer(launcher: share),
-      ),
-    ),
+      );
+
+  await tester.pumpWidget(
+    MaterialApp(home: opened ? const SizedBox() : screen()),
   );
+  if (opened) {
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(MaterialPageRoute<void>(builder: (_) => screen()));
+  }
   await tester.pumpAndSettle();
 }
 
 void main() {
   testWidgets('AC-2a shows the title in the app bar, then the mood, tagline and description',
       (tester) async {
-    await _pump(tester, _sample(0));
+    await _pump(tester, _sample(0), opened: true);
 
     expect(
       find.descendant(

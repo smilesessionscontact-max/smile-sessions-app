@@ -82,6 +82,8 @@ void main() {
     expect(_detailTitle('Daily Driver Vol.1'), findsOneWidget);
     await _back(tester);
 
+    await tester.ensureVisible(_details(2)); // scroll down to the third card
+    await tester.pumpAndSettle();
     await tester.tap(_details(2));
     await tester.pumpAndSettle();
     expect(find.byType(PlaylistDetailScreen), findsOneWidget);

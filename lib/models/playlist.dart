@@ -8,7 +8,17 @@ class PlaylistLink {
   final String url;
 }
 
-/// A playlist, with the same fields as the website's playlist list.
+/// One song in a playlist's tracklist (shown only in the app).
+class PlaylistTrack {
+  const PlaylistTrack({required this.title, this.artist = ''});
+
+  final String title;
+  final String artist;
+}
+
+/// A playlist, with the same fields as the website's playlist list, plus the
+/// app-only curator note and tracklist.
+/// Spec: docs/specs/feature-app-content.md (AC-1).
 class Playlist {
   const Playlist({
     required this.title,
@@ -18,6 +28,8 @@ class Playlist {
     this.tagline = '',
     this.description = '',
     this.links = const [],
+    this.curatorNote = '',
+    this.tracks = const [],
   });
 
   final String title;
@@ -27,6 +39,13 @@ class Playlist {
   final String tagline;
   final String description;
   final List<PlaylistLink> links;
+
+  /// A short note from the curator. Empty when there is none.
+  final String curatorNote;
+  final List<PlaylistTrack> tracks;
+
+  /// True when there is a note or at least one track to show.
+  bool get hasAppContent => curatorNote.isNotEmpty || tracks.isNotEmpty;
 }
 
 /// Reads the playlist file. Spec: docs/specs/phase-2-playlists.md (PL-1 to PL-7).
@@ -62,6 +81,8 @@ List<Playlist> parsePlaylists(String json) {
         tagline: _optional(item['tagline']),
         description: _optional(item['description']),
         links: _links(item['links']),
+        curatorNote: _optional(item['curatorNote']),
+        tracks: _tracks(item['tracks']),
       ),
     );
   }
@@ -79,6 +100,18 @@ List<PlaylistLink> _links(Object? raw) {
     links.add(PlaylistLink(platform: platform, url: url));
   }
   return links;
+}
+
+List<PlaylistTrack> _tracks(Object? raw) {
+  if (raw is! List<dynamic>) return const [];
+  final tracks = <PlaylistTrack>[];
+  for (final item in raw) {
+    if (item is! Map<String, dynamic>) continue;
+    final title = _required(item['title']);
+    if (title == null) continue;
+    tracks.add(PlaylistTrack(title: title, artist: _optional(item['artist'])));
+  }
+  return tracks;
 }
 
 /// Text that must be present: a non-empty string, otherwise null.

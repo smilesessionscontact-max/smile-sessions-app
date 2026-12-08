@@ -12,6 +12,7 @@ import '../widgets/mood_chip.dart';
 import '../widgets/open_link.dart';
 import '../widgets/playlist_card.dart';
 import '../widgets/share_playlist.dart';
+import 'playlist_detail_screen.dart';
 
 enum _Phase { loading, loaded, failed }
 
@@ -146,6 +147,15 @@ class _DiscographyScreenState extends State<DiscographyScreen> {
                     openLinkOrExplain(context, widget.linkOpener, url),
                 onShare: (origin) =>
                     sharePlaylistOrExplain(context, _sharer, entry.$2, origin),
+                onOpenDetails: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => PlaylistDetailScreen(
+                      playlist: entry.$2,
+                      linkOpener: widget.linkOpener,
+                      sharer: _sharer,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
