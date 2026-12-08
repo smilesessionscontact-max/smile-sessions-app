@@ -3,12 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/mood.dart';
 import '../services/link_opener.dart';
+import '../services/playlist_sharer.dart';
+import '../services/share_launcher.dart';
 import '../services/playlist_repository.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text.dart';
 import '../widgets/mood_chip.dart';
 import '../widgets/open_link.dart';
 import '../widgets/playlist_card.dart';
+import '../widgets/share_playlist.dart';
 
 enum _Phase { loading, loaded, failed }
 
@@ -20,10 +23,14 @@ class DiscographyScreen extends StatefulWidget {
     super.key,
     required this.repository,
     required this.linkOpener,
+    this.sharer,
   });
 
   final PlaylistRepository repository;
   final LinkOpener linkOpener;
+
+  /// Opens the share sheet. Tests pass their own; the real app uses the default.
+  final PlaylistSharer? sharer;
 
   static const Key emptyKey = Key('discography-empty');
   static const Key errorKey = Key('discography-error');
@@ -46,6 +53,9 @@ class _DiscographyScreenState extends State<DiscographyScreen> {
 
   /// The chosen mood chip, or null for All Playlists.
   String? _moodKey;
+
+  late final PlaylistSharer _sharer =
+      widget.sharer ?? PlaylistSharer(launcher: PackageShareLauncher());
 
   @override
   void initState() {
@@ -134,6 +144,8 @@ class _DiscographyScreenState extends State<DiscographyScreen> {
                 index: entry.$1,
                 onOpenLink: (url) =>
                     openLinkOrExplain(context, widget.linkOpener, url),
+                onShare: (origin) =>
+                    sharePlaylistOrExplain(context, _sharer, entry.$2, origin),
               ),
             ),
           ),

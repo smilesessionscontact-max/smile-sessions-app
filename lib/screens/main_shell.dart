@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/link_opener.dart';
 import '../services/playlist_repository.dart';
+import '../services/playlist_sharer.dart';
 import '../theme/app_colors.dart';
 import 'discography_screen.dart';
 import 'home_screen.dart';
@@ -21,6 +22,7 @@ class MainShell extends StatefulWidget {
     required this.linkOpener,
     this.initialIndex = 0,
     this.onTabChanged,
+    this.sharer,
   });
 
   final PlaylistRepository repository;
@@ -32,6 +34,9 @@ class MainShell extends StatefulWidget {
 
   /// Called with the new tab number whenever the tab changes (NV-12, NV-13).
   final ValueChanged<int>? onTabChanged;
+
+  /// Opens the share sheet from the Discography page (default: the real one).
+  final PlaylistSharer? sharer;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -63,6 +68,7 @@ class _MainShellState extends State<MainShell> {
           DiscographyScreen(
             repository: widget.repository,
             linkOpener: widget.linkOpener,
+            sharer: widget.sharer,
           ),
           SocialsScreen(linkOpener: widget.linkOpener),
         ],

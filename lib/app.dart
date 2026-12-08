@@ -10,6 +10,7 @@ import 'services/last_page_store.dart';
 import 'services/link_opener.dart';
 import 'services/playlist_cache.dart';
 import 'services/playlist_repository.dart';
+import 'services/playlist_sharer.dart';
 import 'services/playlist_source.dart';
 import 'theme/app_theme.dart';
 
@@ -29,6 +30,7 @@ class SmileSessionsApp extends StatefulWidget {
     this.linkOpener,
     this.lastPageStore,
     this.errorReporter,
+    this.sharer,
   });
 
   final Duration loadingDuration;
@@ -36,6 +38,7 @@ class SmileSessionsApp extends StatefulWidget {
   final LinkOpener? linkOpener;
   final LastPageStore? lastPageStore;
   final ErrorReporter? errorReporter;
+  final PlaylistSharer? sharer;
 
   @override
   State<SmileSessionsApp> createState() => _SmileSessionsAppState();
@@ -93,6 +96,7 @@ class _SmileSessionsAppState extends State<SmileSessionsApp> {
           linkOpener: _linkOpener,
           initialIndex: index,
           onTabChanged: _savePage,
+          sharer: widget.sharer,
         ),
       ),
     );
